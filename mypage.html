@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RANONG EXCLUSIVE CARD</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f0f2f5;
+            padding-bottom: 50px;
+        }
+
+        .main-container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 15px;
+        }
+
+        .card-box {
+            background: #fff;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+            border: none;
+        }
+
+        .btn-lg-mobile {
+            padding: 12px;
+            font-weight: 600;
+            border-radius: 10px;
+        }
+
+        .suffix-container {
+            background: #fff;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #dee2e6;
+            margin-top: 10px;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            opacity: 0.95;
+            font-weight: 500;
+        }
+
+        /* ซ่อนหัวข้อรายงานไว้สำหรับปริ้นท์เท่านั้น */
+        .print-header {
+            display: none;
+        }
+
+        /* ปรับแต่งปุ่ม Radio ให้ใหญ่และกดง่ายขึ้น */
+        .form-check-input {
+            width: 1.2em;
+            height: 1.2em;
+            cursor: pointer;
+        }
+
+        .form-check-label {
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding-top: 2px;
+        }
+
+        @media (max-width: 768px) {
+            h2 {
+                font-size: 1.5rem;
+            }
+
+            .card-box {
+                padding: 15px;
+            }
+
+            .input-group-text {
+                font-size: 0.8rem;
+                padding: 5px;
+            }
+        }
+
+        /* 🖨️ โหมดสำหรับเครื่องปริ้นท์ 🖨️ */
+        @media print {
+            body {
+                background-color: #fff;
+                padding: 0;
+            }
+
+            .no-print,
+            .nav,
+            .modal,
+            #sec-issue {
+                display: none !important;
+            }
+
+            .card-box {
+                box-shadow: none;
+                border: none;
+                padding: 0;
+                margin: 0;
+            }
+
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .print-header {
+                display: block;
+                text-align: center;
+                margin-bottom: 20px;
+                font-size: 1.5rem;
+                font-weight: bold;
+            }
+
+            .table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 12px !important;
+            }
+
+            .table th,
+            .table td {
+                border: 1px solid #ddd !important;
+                padding: 6px !important;
+            }
+
+            .table-light {
+                background-color: #f8f9fa !important;
+            }
+
+            .row {
+                display: flex;
+                flex-wrap: nowrap;
+            }
+
+            .col-6 {
+                width: 25% !important;
+                padding: 4px !important;
+            }
+
+            .rounded {
+                border-radius: 5px !important;
+            }
+
+            .fs-6 {
+                font-size: 11px !important;
+            }
+        }
+    </style>
+</head>
+
+<body onload="initApp()">
+
+    <div class="main-container">
+        <div class="print-header text-primary">
+            รายงานสรุปข้อมูล RANONG EXCLUSIVE CARD<br>
+            <span style="font-size: 1rem; color: #555; font-weight: normal;" id="printDate"></span>
+        </div>
+
+        <div class="text-center mb-4 mt-2 no-print">
+            <h2 class="fw-bold text-primary" style="letter-spacing: 1px;">RANONG EXCLUSIVE CARD</h2>
+        </div>
+
+        <ul class="nav nav-pills nav-fill gap-2 mb-4 no-print" id="pills-tab" role="tablist">
+            <li class="nav-item"><button class="nav-link active shadow-sm" data-bs-toggle="tab"
+                    data-bs-target="#sec-issue">📝 ออกบัตร</button></li>
+            <li class="nav-item"><button class="nav-link shadow-sm" data-bs-toggle="tab" data-bs-target="#sec-data"
+                    onclick="loadData()">📊 ฐานข้อมูล & รายงาน</button></li>
+        </ul>
+
+        <div class="tab-content">
+            <div class="tab-pane fade show active no-print" id="sec-issue">
+                <div class="card-box">
+                    <form id="issueForm" onsubmit="handleIssueCard(event)" class="row g-3">
+                        <div class="col-6 col-md-4">
+                            <label class="form-label">ราคา</label>
+                            <select class="form-select fw-bold" id="cardPrice" onchange="calculatePrice()">
+                                <option value="599">599 (ทั่วไป)</option>
+                                <option value="549">549 (ร้านค้า)</option>
+                            </select>
+                        </div>
+                        <div class="col-6 col-md-4">
+                            <label class="form-label">จำนวน (ใบ)</label>
+                            <input type="number" class="form-control" id="qty" value="1" min="1"
+                                oninput="generateSuffixInputs()">
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label class="form-label text-danger fw-bold">สถานะจ่ายเงิน (ต้องเลือก) *</label>
+                            <div class="d-flex gap-3 mt-1">
+                                <div class="form-check">
+                                    <input class="form-check-input border-success" type="radio" name="paymentStatus"
+                                        id="payPaid" value="จ่ายแล้ว" required>
+                                    <label class="form-check-label text-success fw-bold" for="payPaid">✅
+                                        จ่ายแล้ว</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input border-danger" type="radio" name="paymentStatus"
+                                        id="payUnpaid" value="ยังไม่จ่าย" required>
+                                    <label class="form-check-label text-danger fw-bold" for="payUnpaid">❌
+                                        ยังไม่จ่าย</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="suffix-container" id="suffixContainer"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">ชื่อลูกค้า / ร้านค้า</label>
+                            <input type="text" class="form-control" id="customerName" required placeholder="ระบุชื่อ">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-success fw-bold">📱 เบอร์โทรศัพท์</label>
+                            <input type="tel" class="form-control border-success" id="phone" placeholder="08x-xxxxxxx">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">ชื่อผู้จ่ายบัตร</label>
+                            <input type="text" class="form-control" id="issuerName" required
+                                placeholder="ระบุชื่อผู้จ่ายบัตร">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">วิธีชำระเงิน</label>
+                            <select class="form-select" id="paymentMethod" onchange="togglePayerField()">
+                                <option value="เงินสด">เงินสด</option>
+                                <option value="โอนผ่านธนาคาร">โอนผ่านธนาคาร</option>
+                            </select>
+                        </div>
+                        <div class="col-12" id="payerNameDiv" style="display: none;">
+                            <label class="form-label text-primary">ชื่อบัญชีผู้โอน</label>
+                            <input type="text" class="form-control border-primary" id="payerName">
+                        </div>
+
+                        <div class="col-12 text-center mt-4">
+                            <div class="p-3 mb-3 bg-light rounded-pill border">
+                                <h5 class="mb-0">ยอดรวม: <strong id="totalPriceDisplay"
+                                        class="text-primary fs-3">599</strong> ฿</h5>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-lg w-100 btn-lg-mobile" id="btnSubmit">💾
+                                บันทึกข้อมูล</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="sec-data">
+                <div class="d-flex justify-content-between align-items-center mb-3 no-print">
+                    <input type="text" id="searchInput" class="form-control w-75 border-primary"
+                        placeholder="🔍 ค้นหาเลขบัตร, ชื่อ, เบอร์โทร..." onkeyup="filterTable()">
+                    <button class="btn btn-dark ms-2 fw-bold shadow-sm" onclick="printReport()">🖨️ พิมพ์รายงาน</button>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-6 col-md-3">
+                        <div class="p-2 bg-success text-white rounded text-center shadow-sm"><span class="stat-label">💰
+                                เงินสด (จ่ายแล้ว)</span>
+                            <div id="statCashTotal" class="fw-bold fs-6">0 ฿</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-2 bg-info text-white rounded text-center shadow-sm"><span class="stat-label">🏦
+                                เงินโอน (จ่ายแล้ว)</span>
+                            <div id="statTransferTotal" class="fw-bold fs-6">0 ฿</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-2 bg-danger text-white rounded text-center shadow-sm"><span class="stat-label">⏳
+                                ยอดค้างชำระ</span>
+                            <div id="statUnpaidTotal" class="fw-bold fs-6">0 ฿</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-2 bg-primary text-white rounded text-center shadow-sm"><span
+                                class="stat-label">🎟️ บัตรทั้งหมด</span>
+                            <div id="statCardCount" class="fw-bold fs-6">0 ใบ</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-box">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle" style="font-size: 0.85rem;">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>เลขบัตร</th>
+                                    <th>ชื่อ/เบอร์</th>
+                                    <th>ผู้จ่าย/วันออก</th>
+                                    <th>วิธีชำระ/ราคา</th>
+                                    <th>สถานะเงิน</th>
+                                    <th class="no-print">🛠️</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody">
+                                <tr>
+                                    <td colspan="6" class="text-center py-4">กำลังโหลด...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade no-print" id="editModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form id="editForm" onsubmit="handleEditCard(event)">
+                    <div class="modal-header">
+                        <h5>แก้ไขบัตร: <span id="displayEditCardNo" class="text-primary"></span></h5><button
+                            type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="editRow">
+                        <div class="row g-2 mb-2">
+                            <div class="col-6"><label>สถานะเงิน</label><select class="form-select" id="editPayStatus">
+                                    <option value="ยังไม่จ่าย">ยังไม่จ่าย</option>
+                                    <option value="จ่ายแล้ว">จ่ายแล้ว</option>
+                                </select></div>
+                            <div class="col-6"><label>ราคา</label><select class="form-select" id="editPrice">
+                                    <option value="599">599</option>
+                                    <option value="549">549</option>
+                                </select></div>
+                        </div>
+                        <div class="mb-2"><label>ชื่อลูกค้า</label><input type="text" class="form-control"
+                                id="editCustomer"></div>
+                        <div class="mb-2"><label>📱 เบอร์โทร</label><input type="tel" class="form-control"
+                                id="editPhone"></div>
+                        <div class="mb-2"><label>ผู้จ่ายบัตร</label><input type="text" class="form-control"
+                                id="editIssuer"></div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-6"><label>วิธีชำระ</label><select class="form-select" id="editMethod">
+                                    <option value="เงินสด">เงินสด</option>
+                                    <option value="โอนผ่านธนาคาร">โอนผ่านธนาคาร</option>
+                                </select></div>
+                            <div class="col-6"><label>ชื่อผู้โอน</label><input type="text" class="form-control"
+                                    id="editPayerName"></div>
+                        </div>
+                        <div class="mb-2"><label>สถานะบัตร</label><select class="form-select" id="editCardStatus">
+                                <option value="ใช้งานปกติ">ใช้งานปกติ</option>
+                                <option value="ยกเลิก">ยกเลิก</option>
+                            </select></div>
+                        <button type="submit" class="btn btn-primary w-100 mt-2" id="btnEditSubmit">บันทึก</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ลิงก์ระบบหลังบ้านไฟล์ใหม่ของคุณ
+        const API_URL = "https://script.google.com/macros/s/AKfycbypz_WUrhfSYtb4mybkbdcDFNQLPsh37dC89lB4zdZ6IbxOx0PmV-B5kMSennF4GCxZ/exec";
+        let globalData = [];
+
+        function initApp() { loadData(true); }
+
+        function printReport() {
+            let dateStr = new Date().toLocaleString('th-TH');
+            document.getElementById('printDate').innerText = "ข้อมูล ณ วันที่: " + dateStr;
+            window.print();
+        }
+
+        function suggestNextNumber() {
+            if (globalData.length === 0) return "0001";
+            let maxSuffix = 0;
+            globalData.forEach(item => { let s = parseInt(item.suffix); if (s > maxSuffix) maxSuffix = s; });
+            return ("0000" + (maxSuffix + 1)).slice(-4);
+        }
+
+        function generateSuffixInputs() {
+            let qty = parseInt(document.getElementById('qty').value) || 1;
+            let nextNum = suggestNextNumber();
+            let html = `<label class="form-label text-muted small fw-bold">ระบุเลขท้ายบัตร (แนะนำเลขถัดไป)</label><div class="row g-2">`;
+            for (let i = 0; i < qty; i++) {
+                let val = (qty === 1) ? nextNum : "";
+                html += `<div class="col-4 col-md-3"><div class="input-group input-group-sm">
+               <span class="input-group-text p-1" style="font-size:0.7rem">85216</span>
+               <input type="text" class="form-control suffix-input border-primary" value="${val}" maxlength="4" required>
+               </div></div>`;
+            }
+            document.getElementById('suffixContainer').innerHTML = html + `</div>`;
+            calculatePrice();
+        }
+
+        function calculatePrice() {
+            let qty = document.getElementById('qty').value || 0;
+            let price = document.getElementById('cardPrice').value;
+            document.getElementById('totalPriceDisplay').innerText = (qty * price).toLocaleString();
+        }
+
+        function togglePayerField() {
+            document.getElementById('payerNameDiv').style.display = document.getElementById('paymentMethod').value === 'โอนผ่านธนาคาร' ? 'block' : 'none';
+        }
+
+        async function handleIssueCard(e) {
+            e.preventDefault();
+
+            // ดึงค่าการติ๊กสถานะจ่ายเงิน
+            const selectedPayStatus = document.querySelector('input[name="paymentStatus"]:checked').value;
+
+            const btn = document.getElementById('btnSubmit');
+            btn.disabled = true; btn.innerHTML = "⌛ กำลังตรวจสอบและบันทึก...";
+
+            const payload = {
+                action: "issue",
+                cardSuffixes: Array.from(document.querySelectorAll('.suffix-input')).map(i => i.value),
+                qty: document.getElementById('qty').value,
+                price: document.getElementById('cardPrice').value,
+                phone: document.getElementById('phone').value,
+                paymentStatus: selectedPayStatus, // ส่งค่าที่ติ๊กไป
+                customerName: document.getElementById('customerName').value,
+                issuerName: document.getElementById('issuerName').value,
+                paymentMethod: document.getElementById('paymentMethod').value,
+                payerName: document.getElementById('payerName').value
+            };
+
+            try {
+                const resp = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload), headers: { "Content-Type": "text/plain" } });
+                const res = await resp.json();
+                alert(res.message);
+                if (res.success) {
+                    document.getElementById('issueForm').reset();
+                    togglePayerField();
+                    loadData(true);
+                }
+            } catch (e) { alert("ล้มเหลว!"); } finally { btn.disabled = false; btn.innerHTML = "💾 บันทึกข้อมูล"; }
+        }
+
+        async function loadData(quiet = false) {
+            if (!quiet) document.getElementById('tableBody').innerHTML = '<tr><td colspan="6" class="text-center py-4">⏳ โหลดข้อมูล...</td></tr>';
+            try {
+                const r = await fetch(API_URL);
+                globalData = await r.json();
+                renderTable(globalData);
+                if (quiet) generateSuffixInputs();
+            } catch (e) { }
+        }
+
+        function renderTable(data) {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            let unpaid = 0, count = 0;
+            let totalCash = 0, totalTransfer = 0;
+
+            data.forEach(item => {
+                if (item.cardStatus === 'ใช้งานปกติ') {
+                    count++;
+                    if (item.payStatus === 'จ่ายแล้ว') {
+                        if (item.method === 'เงินสด') {
+                            totalCash += Number(item.price);
+                        } else {
+                            totalTransfer += Number(item.price);
+                        }
+                    } else {
+                        unpaid += Number(item.price);
+                    }
+                }
+
+                let statusColor = item.payStatus === 'จ่ายแล้ว' ? 'text-success' : 'text-danger';
+                let payerText = item.payerName !== '-' ? `<br><small class="text-primary">(โอน: ${item.payerName})</small>` : '';
+
+                tbody.innerHTML += `<tr style="${item.cardStatus === 'ยกเลิก' ? 'text-decoration:line-through;opacity:0.5' : ''}">
+        <td class="fw-bold">${item.fullNo}</td>
+        <td>${item.customer}<br><span class="text-primary" style="font-size:0.8rem">${item.phone || '-'}</span></td>
+        <td style="font-size:0.8rem">${item.issuer}<br><span class="text-muted">${item.date.split(' ')[0]}</span></td>
+        <td>${item.method} ${payerText}<br><b>${item.price} ฿</b></td>
+        <td class="${statusColor} fw-bold">${item.payStatus}</td>
+        <td class="no-print"><button class="btn btn-sm btn-outline-secondary" onclick="openEdit(${item.row})">✏️</button></td>
+      </tr>`;
+            });
+
+            document.getElementById('statCashTotal').innerText = totalCash.toLocaleString() + " ฿";
+            document.getElementById('statTransferTotal').innerText = totalTransfer.toLocaleString() + " ฿";
+            document.getElementById('statUnpaidTotal').innerText = unpaid.toLocaleString() + " ฿";
+            document.getElementById('statCardCount').innerText = count + " ใบ";
+        }
+
+        function filterTable() {
+            const q = document.getElementById('searchInput').value.toLowerCase();
+            renderTable(globalData.filter(i => i.fullNo.includes(q) || i.customer.toLowerCase().includes(q) || (i.phone && i.phone.includes(q))));
+        }
+
+        function openEdit(row) {
+            const item = globalData.find(d => d.row === row);
+            if (!item) return;
+            document.getElementById('displayEditCardNo').innerText = item.fullNo;
+            document.getElementById('editRow').value = item.row;
+            document.getElementById('editPrice').value = item.price;
+            document.getElementById('editPayStatus').value = item.payStatus;
+            document.getElementById('editCustomer').value = item.customer;
+            document.getElementById('editPhone').value = item.phone || '';
+            document.getElementById('editIssuer').value = item.issuer;
+            document.getElementById('editMethod').value = item.method;
+            document.getElementById('editPayerName').value = item.payerName !== '-' ? item.payerName : '';
+            document.getElementById('editCardStatus').value = item.cardStatus;
+            new bootstrap.Modal(document.getElementById('editModal')).show();
+        }
+
+        async function handleEditCard(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnEditSubmit');
+            btn.disabled = true; btn.innerHTML = "⏳ บันทึก...";
+            const payload = {
+                action: "update",
+                editRow: document.getElementById('editRow').value,
+                editPrice: document.getElementById('editPrice').value,
+                editPayStatus: document.getElementById('editPayStatus').value,
+                editCustomer: document.getElementById('editCustomer').value,
+                editPhone: document.getElementById('editPhone').value,
+                editIssuer: document.getElementById('editIssuer').value,
+                editMethod: document.getElementById('editMethod').value,
+                editPayerName: document.getElementById('editPayerName').value,
+                editCardStatus: document.getElementById('editCardStatus').value
+            };
+            try {
+                await fetch(API_URL, { method: "POST", body: JSON.stringify(payload), headers: { "Content-Type": "text/plain" } });
+                bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
+                loadData();
+            } catch (e) { alert("ล้มเหลว!"); } finally { btn.disabled = false; btn.innerHTML = "บันทึก"; }
+        }
+    </script>
+</body>
+
+</html>
